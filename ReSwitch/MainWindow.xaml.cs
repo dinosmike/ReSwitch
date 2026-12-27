@@ -443,6 +443,7 @@ public partial class MainWindow
             return;
         }
 
+        _profileCards[index].BindDisplayMode(_settings.Profiles[index]);
         SettingsStorage.Save(_settings);
         RefreshTrayMenuFromDisk();
         ResolutionSwitchCoordinator.ApplyProfile(this, index, _settings);

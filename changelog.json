@@ -1,6 +1,18 @@
 {
   "versions": [
     {
+      "version": "1.6",
+      "date": "2026-12-27",
+      "ru": [
+        "Ровные 60 Гц без рывков там, где раньше включались 59.95",
+        "Частота показывается точно, 59.94 и 59.95, без округления"
+      ],
+      "en": [
+        "True 60 Hz without stutter where 59.95 used to be set",
+        "Refresh rate is shown exactly, 59.94 and 59.95, with no rounding"
+      ]
+    },
+    {
       "version": "1.5.1",
       "date": "2026-12-10",
       "ru": [

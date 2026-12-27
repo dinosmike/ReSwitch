@@ -62,6 +62,7 @@ public static class ResolutionSwitchCoordinator
 
         if (settings.ConfirmSwitchEnabled && settings.ConfirmTimeoutSeconds > 0)
         {
+            var before = ExactRefreshService.Capture();
             if (!DisplaySettingsService.TryApplyMode(target, out var applyError))
             {
                 MessageBox.Show(applyError ?? LocalizationService.T("Errors.ApplyError"), LocalizationService.T("Common.AppTitle"),
@@ -76,7 +77,8 @@ public static class ResolutionSwitchCoordinator
             var result = dlg.ShowDialog();
             if (result != true)
             {
-                DisplaySettingsService.TryApplyRaw(in previousRaw, out _);
+                if (!ExactRefreshService.TryRestore(before))
+                    DisplaySettingsService.TryApplyRaw(in previousRaw, out _);
             }
         }
         else

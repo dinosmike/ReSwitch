@@ -84,7 +84,7 @@ public static class DisplaySettingsService
             Name = "",
             Width = (int)raw.dmPelsWidth,
             Height = (int)raw.dmPelsHeight,
-            RefreshRate = (int)raw.dmDisplayFrequency,
+            RefreshRate = ExactRefreshService.GetCurrentHz(raw.dmDisplayFrequency),
             BitsPerPixel = (int)raw.dmBitsPerPel
         };
         return true;
@@ -95,7 +95,7 @@ public static class DisplaySettingsService
         if (p.Width != current.Width || p.Height != current.Height || p.BitsPerPixel != current.BitsPerPixel)
             return false;
         var d = Math.Abs(p.RefreshRate - current.RefreshRate);
-        return d <= 1;
+        return d <= 1.01;
     }
 
     /// <summary>Проверка режима без применения.</summary>
@@ -125,6 +125,9 @@ public static class DisplaySettingsService
     public static bool TryApplyMode(DisplayProfile profile, out string? error)
     {
         error = null;
+        if (ExactRefreshService.TryApply(profile.Width, profile.Height, profile.RefreshRate))
+            return true;
+
         if (!TryGetCurrentMode(out _, out var currentRaw))
         {
             error = LocalizationService.T("Errors.ReadCurrentFailed");
@@ -173,7 +176,13 @@ public static class DisplaySettingsService
         if (profile.RefreshRate > 0)
         {
             dm.dmFields |= DM_DISPLAYFREQUENCY;
-            dm.dmDisplayFrequency = (uint)profile.RefreshRate;
+            dm.dmDisplayFrequency = (uint)Math.Floor(profile.RefreshRate + 0.01);
+
+            // Дробный режим Windows обычно держит под целым числом снизу (59.94 → 59), но не всегда (59.81 → 60).
+            var rounded = (uint)Math.Round(profile.RefreshRate);
+            if (rounded != dm.dmDisplayFrequency &&
+                ChangeDisplaySettingsEx(null, ref dm, IntPtr.Zero, CDS_TEST, IntPtr.Zero) == DISP_CHANGE_BADMODE)
+                dm.dmDisplayFrequency = rounded;
         }
         else
         {

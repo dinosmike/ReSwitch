@@ -95,9 +95,10 @@ public partial class ProfileCard : WpfUserControl
 
     internal void BindDisplayMode(DisplayProfile p)
     {
+        p.RefreshRate = ExactRefreshService.ResolveHz(p.Width, p.Height, p.RefreshRate);
         WBox.Text = p.Width.ToString();
         HBox.Text = p.Height.ToString();
-        HzBox.Text = p.RefreshRate.ToString();
+        HzBox.Text = p.RefreshRate.ToString("0.##", CultureInfo.InvariantCulture);
         BppBox.Text = p.BitsPerPixel.ToString();
     }
 
@@ -118,7 +119,8 @@ public partial class ProfileCard : WpfUserControl
             return false;
         }
 
-        if (!int.TryParse(HzBox.Text.Trim(), out var hz) || hz < 0)
+        if (!double.TryParse(HzBox.Text.Trim().Replace(',', '.'), NumberStyles.AllowDecimalPoint,
+                CultureInfo.InvariantCulture, out var hz) || hz > 1000)
         {
             error = LocalizationService.T("Validation.InvalidRefresh");
             return false;
@@ -132,7 +134,7 @@ public partial class ProfileCard : WpfUserControl
 
         p.Width = wi;
         p.Height = he;
-        p.RefreshRate = hz;
+        p.RefreshRate = ExactRefreshService.ResolveHz(wi, he, hz);
         p.BitsPerPixel = b;
         return true;
     }

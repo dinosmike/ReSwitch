@@ -18,10 +18,10 @@ public sealed class DisplayProfile
     [JsonPropertyOrder(2)]
     public int Height { get; set; }
 
-    /// <summary>Герцы (0 — по умолчанию драйвера).</summary>
+    /// <summary>Герцы с сотыми, как есть: 59.94, 59.95, 60 (0 — по умолчанию драйвера).</summary>
     [JsonPropertyName("refreshRate")]
     [JsonPropertyOrder(3)]
-    public int RefreshRate { get; set; }
+    public double RefreshRate { get; set; }
 
     /// <summary>Бит на пиксель (например 32).</summary>
     [JsonPropertyName("bitsPerPixel")]
